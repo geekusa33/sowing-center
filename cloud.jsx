@@ -1,10 +1,11 @@
+import {guest,demoTeamKey,readDemo,writeDemo,leaveGuest} from './guest.js'
 import {extra} from './assistant.mjs'
 import React, {useState, useEffect} from 'react'
 import {createClient} from 'workspace-client'
 import Landing from './Landing.jsx'
 import {Setup,defaults} from './Team.jsx'
 
-export const backend = __BACKEND_URL__ ? createClient(__BACKEND_URL__, __PUBLIC_KEY__) : null
+export const backend = !guest && __BACKEND_URL__ ? createClient(__BACKEND_URL__, __PUBLIC_KEY__) : null
 
 async function result(request) {
   const {data,error} = await request
@@ -47,9 +48,20 @@ export async function persistVendor(entry,original,org) {
 
 const demoUser={id:'demo',email:'alex@example.com',name:'Alex Morgan'}
 const demoTeam={org:defaults,people:[{id:'demo',user_id:'demo',roles:['Admin','Author'],email:demoUser.email,active:true}],events:[]}
-const demoKey='sowing-demo-team'
+
 const selected='sowing-selected'
-const savedDemo=()=>JSON.parse(localStorage.getItem(demoKey))||demoTeam
+function savedDemo(){
+ const saved=readDemo(demoTeamKey)
+ if(saved)return saved
+ const team=structuredClone(demoTeam)
+ if(guest){
+   team.org.name='Meadow Studio'
+   for(const [name,role] of [['Taylor','Department lead'],['Robin','Procurement'],['Sam','Finance']]){
+     team.people.push({id:name,user_id:name,roles:[role],email:name.toLowerCase()+'@example.com',active:true})
+   }
+ }
+ return team
+}
 
 export function Gate({children}){
  const [state,setState]=useState(()=>({loading:!!backend}))
@@ -86,6 +98,7 @@ export function Gate({children}){
  }
  useEffect(()=>{if(backend)connect()},[])
  async function logout(){
+   if(guest)return leaveGuest()
    if(backend){
      try{await result(backend.auth.signOut())}
      catch(e){setState({error:e.message});return}
@@ -110,7 +123,7 @@ export function Gate({children}){
    if(!backend){
      const data=savedDemo()
      data.org={...data.org,...values}
-     localStorage.setItem(demoKey,JSON.stringify(data))
+     writeDemo(demoTeamKey,data)
      location.hash='demo'
      return
    }
@@ -125,7 +138,7 @@ export function Gate({children}){
      else if(kind==='invite')team.people.push({...body,id:crypto.randomUUID(),active:true,expires:new Date(Date.now()+604800000)})
      else team.people=team.people.map(p=>p.id===id?{...p,...body}:p)
      team.events.unshift({id:crypto.randomUUID(),description:kind+' · '+(body.email||team.people.find(p=>p.id===id)?.email||team.org.name),actor:demoUser.email,happened:new Date()})
-     localStorage.setItem(demoKey,JSON.stringify(team))
+     writeDemo(demoTeamKey,team)
      setState({...team})
      return
    }
@@ -139,12 +152,12 @@ export function Gate({children}){
    setState({...state,...info,org:kind==='settings'?row:state.org})
  }
  if(state.loading||state.error)return <main className="setup"><BrandMessage error={state.error} logout={logout}/></main>
- if(state.login||(!backend&&!['#demo','#setup'].includes(screen)))return <Landing local={!backend} enter={enter}/>
- if(state.setup||(!backend&&screen==='#setup'))return <Setup local={!backend} create={create} user={state.user} invitations={state.invitations||[]} join={join} exit={logout}/>
+ if(!guest&&(state.login||(!backend&&!['#demo','#setup'].includes(screen))))return <Landing local={!backend} enter={enter}/>
+ if(!guest&&(state.setup||(!backend&&screen==='#setup')))return <Setup local={!backend} create={create} user={state.user} invitations={state.invitations||[]} join={join} exit={logout}/>
  const context=backend?state:{...savedDemo(),user:demoUser,roles:demoTeam.people[0].roles,invitations:[]}
  return children({...context,logout,mutate,switchOrg,join})
 }
 
 function BrandMessage({error,logout}){
- return error?<><h2>Workspace unavailable</h2><p role="alert">{error}</p><div className="pair"><button onClick={()=>location.reload()}>Retry</button><button onClick={logout}>Sign out</button></div></>:<h2>Connecting to Sowing Center…</h2>
+ return error?<><h2>Workspace unavailable</h2><p role="alert">{error}</p><div className="pair"><button onClick={()=>location.reload()}>Retry</button><button onClick={logout}>Sign out</button><a href="?demo=1">Explore demo</a></div></>:<h2>Connecting to Sowing Center…</h2>
 }

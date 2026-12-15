@@ -52,7 +52,7 @@ export function Team({org,user,people,events,mutate,local}){
   try{
     await mutate(kind,body,id)
     setEdit(null)
-    notify(kind==='invite'||kind==='renew'?'Invitation ready. Use Email invite to send it from your mail app.':'Changes saved.')
+    notify(kind==='invite'||kind==='renew'?local?'Simulated invitation saved. No email sent.':'Invitation ready. Use Email invite to send it from your mail app.':'Changes saved.')
   }catch(e){notify(e.message)}
   finally{working(false)}
  }
@@ -89,13 +89,13 @@ export function Team({org,user,people,events,mutate,local}){
  <div><strong>{p.email}{p.user_id===user.id?' (you)':''}</strong><p>{p.roles.join(' · ')}</p></div>
  <span className={'badge s'+(!p.active||expired?0:pending?1:2)}>{!p.active?'Inactive':expired?'Expired':pending?'Invited':'Active'}</span>
  {p.user_id!==user.id&&<div className="pair">
- {pending&&p.active&&!expired&&<a href={'mailto:'+encodeURIComponent(p.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}>Email invite</a>}
+ {!local&&pending&&p.active&&!expired&&<a href={'mailto:'+encodeURIComponent(p.email)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}>Email invite</a>}
  {pending&&p.active&&<button disabled={busy} onClick={()=>act('renew',{expires:new Date(Date.now()+604800000).toISOString()},p.id)}>Renew</button>}
  <button onClick={()=>setEdit(p)}>Edit roles</button>
  <button disabled={busy} onClick={()=>{if(!p.active||confirm('Remove access for '+p.email+'?'))act('access',{active:!p.active},p.id)}}>{p.active?pending?'Revoke':'Deactivate':'Reactivate'}</button>
  </div>}
  </div>})}
- <p>Invitations appear after sign-in with the verified address and expire after seven days. Email invite opens a draft in your mail app.</p></>}
+ <p>{local?'Use fictional addresses. Demo invitations stay in your browser.':'Invitations appear after sign-in with the verified address and expire after seven days. Email invite opens a draft in your mail app.'}</p></>}
  {tab==='Organization'&&<form onSubmit={e=>{e.preventDefault();const d=new FormData(e.target);act('settings',{name:d.get('name').trim(),industry:d.get('industry').trim()})}}>
  <label>Organization name<input name="name" required maxLength={90} defaultValue={org.name}/></label>
  <label>Industry<input name="industry" maxLength={100} defaultValue={org.industry}/></label><button disabled={busy} className="primary">Save organization</button></form>}

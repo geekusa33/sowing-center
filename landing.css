@@ -108,3 +108,15 @@
 @media(max-width:900px){.pitch .primary{margin:auto}.benefits{gap:28px}.benefitArt{width:170px}.benefits p{font-size:15px}}
 @media(max-width:740px){.benefits{grid-template-columns:1fr;gap:50px}.benefitArt{margin-bottom:14px}.benefits p{margin-top:8px}}
 @media(max-width:500px){.closing h2{font-size:7.1vw}.closing{padding:52px 12px 62px}}
+.pitchActions,.pitchActions a,.guestGuide{display:flex;align-items:center;gap:22px}
+.pitchActions a{gap:8px;color:#185940;font-weight:600;text-decoration:none;font-size:15px;padding:12px 0}
+.pitchActions a:hover{text-decoration:underline;text-underline-offset:5px}
+.guestLabel{font-weight:600;color:#14553b;background:#e0f0e4;border-radius:20px;padding:5px 11px;font-size:12px}
+.workspaceBar .resetGuest{margin-left:auto}
+.guestGuide{background:#fff9e9;border:1px solid #f0e3bf;border-radius:13px;justify-content:space-between;padding:14px 20px;margin:0 0 18px}
+.guestGuide p{margin:3px 0 0;font-size:13px}
+.guestGuide button{color:#155d45}
+.guestGuide+.hero{margin-top:18px}
+@media(max-width:900px){.pitchActions{justify-content:center}.pitchActions .primary{margin:0}}
+@media(max-width:600px){.guestGuide{flex-wrap:wrap;gap:10px;padding:12px}.workspaceBar .resetGuest{margin:0}.pitchActions{gap:14px;flex-wrap:wrap}.pitchActions a{font-size:14px}}
+@media print{.guestGuide,.workspaceBar{display:none}}

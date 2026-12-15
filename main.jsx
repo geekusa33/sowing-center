@@ -1,3 +1,4 @@
+import {guest,demoDataKey as key,readDemo,writeDemo,removeDemo,leaveGuest} from './guest.js'
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Sprout,Plus,Search,SlidersHorizontal,Ellipsis,X,ArrowUpDown,Check,ChevronRight,ChevronLeft,Printer,Copy,CircleHelp,ClipboardCheck,Building2,LayoutGrid} from 'lucide-react'
@@ -6,7 +7,7 @@ import './style.css'
 import {Assistant} from './Assistant.jsx'
 import {extra,sections} from './assistant.mjs'
 import {Team,routeFor} from './Team.jsx'
-import {Settings} from 'lucide-react'
+import {Settings,RotateCcw,Sparkles} from 'lucide-react'
 import {Gate,backend,persistDocument,persistVendor} from './cloud.jsx'
 import {Starter,Trail,Versions,Overview,Readiness} from './tools.jsx'
 
@@ -24,7 +25,7 @@ const samples=[
  ['Campaign production',2,18000,3,'2026-11-30','Deliver the final campaign artwork and production files.']
 ]
 const seed={vendors,docs:samples.map(([title,i,amount,s,end,scope],j)=>({title,vendor:vendors[i].name,amount,stage:stages[s],end,start:s===3?'2026-09-01':s===2?'2026-12-01':'2027-01-05',scope,id:1048-j,step:s>1?3:j===3?1:0,history:['Example statement of work']}))}
-const key='sowing-center-v1'
+
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2}).format(n)
 const date=d=>d?new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—'
 const initials=v=>v.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()
@@ -51,23 +52,23 @@ function App(props){
  const [settings,configure]=useState(false)
  const route=d=>d.route||reviews
  const [busy,working]=useState(false)
- const [recovery,recover]=useState(()=>backend?null:JSON.parse(localStorage.getItem(key+'-recovery')))
+ const [recovery,recover]=useState(()=>backend?null:readDemo(key+'-recovery'))
 
- const [db,setDb]=useState(()=>team||JSON.parse(localStorage.getItem(key))||seed)
+ const [db,setDb]=useState(()=>team||readDemo(key)||seed)
  const [page,go]=useState('Workspace'),[query,search]=useState(''),[tab,select]=useState('All'),[filter,setFilter]=useState(''),[filters,toggle]=useState(false),[sort,order]=useState(null),[offset,move]=useState(0)
  const [mode,show]=useState(''),[doc,set]=useState({}),[vendor,manage]=useState(null),[error,warn]=useState('')
  const directory=page==='Vendors',queue=page==='Approvals'
  useEffect(()=>{
   if(backend||mode!=='edit'||!doc.title.trim())return
-  try{localStorage.setItem(key+'-recovery',JSON.stringify(doc));recover(doc)}
+  try{writeDemo(key+'-recovery',doc);recover(doc)}
   catch{warn('Draft recovery unavailable. Check browser storage.')}
  },[mode,doc])
  function discardRecovery(){
-  if(!backend){localStorage.removeItem(key+'-recovery');recover(null)}
+  if(!backend){removeDemo(key+'-recovery');recover(null)}
  }
  function save(data){
   if(backend){setDb(data);warn('');return true}
-  try{localStorage.setItem(key,JSON.stringify(data));setDb(data);warn('');return true}
+  try{writeDemo(key,data);setDb(data);warn('');return true}
   catch{warn('Could not save. Check available browser storage and try again.');return false}
  }
  function reset(p=page){configure(false);go(p);search('');select('All');setFilter('');toggle(false);order(null);move(0)}
@@ -94,7 +95,8 @@ function App(props){
     const {history,versions:previous,...snapshot}=old
     versions=[snapshot,...versions]
   }
-  let changed={...doc,route:mode==='edit'?routeFor(org,doc.amount):route(doc),versions,note,feedback:stage==='Draft'?(review&&event.startsWith('Changes requested')?event:doc.feedback):'',title:doc.title.trim(),amount:doc.amount===''?'':Number(doc.amount),stage,step,history:[new Date().toLocaleString()+' · '+event,...doc.history]}
+  const {guided,...content}=doc
+  let changed={...content,route:mode==='edit'?routeFor(org,doc.amount):route(doc),versions,note,feedback:stage==='Draft'?(review&&event.startsWith('Changes requested')?event:doc.feedback):'',title:doc.title.trim(),amount:doc.amount===''?'':Number(doc.amount),stage,step,history:[new Date().toLocaleString()+' · '+event,...doc.history]}
   if(backend)changed=await persistDocument(changed,note,org.id)
   if(save({...db,docs:[changed,...db.docs.filter(d=>d.id!==changed.id)]})){if(mode==='edit')discardRecovery();reset(queue&&stage==='In review'?'Approvals':'Workspace');open(changed)}
   }catch(e){warn(e.message)}finally{working(false)}
@@ -113,9 +115,14 @@ function App(props){
  <main className="wrap">
  <div className="workspaceBar">
  {orgs?.length>1?<select aria-label="Organization" value={org.id} onChange={e=>switchOrg(e.target.value)}>{orgs.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select>:<strong>{org.name}</strong>}
- <span>{backend?role:'Local demo'}</span>
+ {guest?<span className="guestLabel">Guest demo</span>:<span>{backend?role:'Local demo'}</span>}
+ {guest&&<button className="resetGuest" onClick={()=>leaveGuest(true)}><RotateCcw/>Reset demo</button>}
  {admin&&<button onClick={()=>configure(!settings)}><Settings/>{settings?'Back to workspace':'Settings'}</button>}
  </div>
+ {guest&&<aside className="guestGuide">
+ <div><strong>Try the full workflow</strong><p>Use sample data only. Sage, approvals and invitations are simulated. Edits stay in this tab until you exit or reset.</p></div>
+ {!settings&&!queue&&!directory&&<button className="outline" onClick={()=>open({id:next,title:'',vendor:db.vendors[0].name,amount:75000,start:'2027-06-01',end:'2027-09-01',scope:'',stage:'Draft',step:0,history:[],guided:true},'edit')}><Sparkles/>Try Sage</button>}
+ </aside>}
  {admin&&!settings&&backend&&props.people.length===1&&<aside className="resume">
  <span>Set up your team to review SOWs. Invite a department lead and choose who else needs to sign off.</span>
  <button onClick={()=>configure(true)}>Set up team</button></aside>}
@@ -137,14 +144,14 @@ function App(props){
  <tbody>{rows.slice(offset,offset+6).map(d=><tr key={d.id} onClick={()=>open(d)}><td><button>{d.title}</button><sub>SOW-{d.id}{d.stage==='In review'?' · '+route(d)[d.step]:d.feedback?' · Changes requested':''}</sub></td><td>{vendorLabel(d.vendor)}</td><td>{money(d.amount)}</td><td>{date(d.end)}</td><td><Badge stage={d.stage}/></td><td><button aria-label={'Actions for '+d.title} onClick={e=>{e.stopPropagation();open(d,'actions')}}><Ellipsis/></button></td></tr>)}</tbody></table>
  {!rows.length&&<center> {db.docs.length===0?(author?'Create your first SOW with New SOW above.':'No statements of work yet.'):queue&&!pending?'You’re all caught up.':<>No matching statements of work. <button onClick={()=>reset()}>Clear filters</button></>}</center>}
  <footer>{rows.length?offset+1:0}–{Math.min(offset+6,rows.length)} of {rows.length} SOWs<div><button aria-label="Previous" disabled={!offset} onClick={()=>move(offset-6)}><ChevronLeft/></button><button aria-label="Next" disabled={offset+6>=rows.length} onClick={()=>move(offset+6)}><ChevronRight/></button></div></footer></div>}
- {!backend&&<p className="note">Demo workspace · Saved in this browser only · Approvals are simulated</p>}
+ {!backend&&!guest&&<p className="note">Demo workspace · Saved in this browser only · Approvals are simulated</p>}
  </>}
  </main>
  {mode&&<Dialog key={mode} title={mode==='help'?'Using Sowing Center':mode==='edit'?((backend?!doc.revision:doc.id===next)?'New SOW':'Edit SOW'):'SOW-'+doc.id} close={()=>{if(!busy)show('')}}>
  {doc.feedback&&['detail','edit'].includes(mode)&&<p className="feedback"><strong>Changes requested</strong><br/>{doc.feedback}</p>}
  {mode==='help'?<><p>Create a SOW and add a vendor directly in the form. Save a draft or submit the completed scope for review.</p><p>In Approvals, review pending work. Changes return the document to draft. Editing an active agreement restarts approval. Close it once work and invoices are complete.</p>{!backend&&<p>Examples and edits stay in this browser. No email is sent. Use sample data only.</p>}</>:mode==='edit'?
  <>
- <Assistant doc={doc} set={set} org={org}/>
+ <Assistant doc={doc} set={set} org={org} guided={guest&&doc.guided}/>
  <form onSubmit={e=>{e.preventDefault();const submit=e.nativeEvent.submitter?.value==='submit';update(submit?'In review':'Draft',submit?'Submitted for review':'Draft saved',0)}}>
  <Starter doc={doc} set={set}/>
  {field('title','Statement of work title','text',{pattern:'.*\\S.*',placeholder:'e.g. Website redesign'})}

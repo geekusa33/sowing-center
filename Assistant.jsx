@@ -39,10 +39,10 @@ async function request(data,signal){
  return result
 }
 
-export function Assistant({doc,set,org}){
- const [open,toggle]=useState(false)
+export function Assistant({doc,set,org,guided=false}){
+ const [open,toggle]=useState(guided)
  const [mode,select]=useState(set?'draft':'review')
- const [brief,write]=useState('')
+ const [brief,write]=useState(guided?example:'')
  const [field,pick]=useState('scope')
  const [proposal,propose]=useState(null)
  const [selected,choose]=useState([])
@@ -90,7 +90,7 @@ export function Assistant({doc,set,org}){
     <textarea value={brief} disabled={loading} maxLength={3000} onChange={e=>write(e.target.value)}
       placeholder={mode==='draft'?example:mode==='ask'?'Who accepts the final deliverable?':'For example, flag unclear deadlines.'}/></label>
    {mode==='draft'&&!brief&&<button type="button" onClick={()=>write(example)}>Use example brief</button>}
-   <p>{backend?'Sends your prompt and this SOW'+(mode==='changes'?' plus the prior version':'')+' to Amazon Bedrock. Verify the response before using it.':'Local preview · Website redesign examples only. No AI request is sent.'}</p>
+   <p>{backend?'Sends your prompt and this SOW'+(mode==='changes'?' plus the prior version':'')+' to Amazon Bedrock. Verify the response before using it.':'Sample responses for a website redesign. No AI request is sent.'}</p>
    <button className="primary" type="button" disabled={disabled} onClick={run}>{loading?'Sage is working…':backend?writes(mode)?'Generate suggestions':'Get answer':'Preview example'}<ArrowRight/></button>
    {error&&<p role="alert">{error}</p>}
    {proposal&&<div className="proposal">

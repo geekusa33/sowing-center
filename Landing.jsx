@@ -1,5 +1,5 @@
 import React from 'react'
-import {Sprout,ArrowRight} from 'lucide-react'
+import {Sprout,ArrowRight,LayoutGrid} from 'lucide-react'
 import SageDemo from './SageDemo.jsx'
 import './landing.css'
 
@@ -47,14 +47,14 @@ export default function Landing({enter,local}){
  return <main className="landing">
   <div className="splash">
    <nav><div className="wrap"><Brand/><div className="pair">
-     <button onClick={()=>enter(false)}>{local?'Open demo':'Sign in'}</button>
+     <button onClick={()=>enter(false)}>{local?'Local workspace':'Sign in'}</button>
      {start}
    </div></div></nav>
    <div className="wrap launch">
     <div className="pitch">
       <h1>Statements of work.<br/><em>Made simple.</em></h1>
       <p>Tell Sage, your AI assistant, what you need. Create a professional SOW, navigate approvals, and keep everyone on the same page.</p>
-      {start}
+      <div className="pitchActions">{start}<a href="?demo=1"><LayoutGrid/>Explore demo</a></div>
     </div>
     <SageDemo/>
    </div>

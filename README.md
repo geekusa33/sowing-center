@@ -4,11 +4,21 @@ React, Vite and AWS Amplify Gen 3. The signed-out landing page includes an inter
 
 [AWS Amplify skill installation and build evidence](docs/amplify-skill.md)
 
+## Explore the guest workspace
+
+Choose **Explore demo** on the landing page, or append `/?demo=1` to the site origin. No sign-in is required. The demo opens Meadow Studio with eight fictional SOWs, six vendors and sample reviewers.
+
+1. Select **Try Sage** and **Preview example** to see a scripted website redesign proposal. Choose the sections to keep and apply them.
+2. Submit the sample SOW for review. Simulate each approver or request a revision. Accept the deliverables and confirm invoice settlement to close it out.
+3. Try adding a vendor or changing the approval thresholds in Settings. Use **Reset demo** to restore the sample data or **Exit demo** to leave.
+
+Use fictional information only. Guest edits survive reloads in this tab using session storage. Reset and Exit remove only guest data. Guest mode skips Amplify client initialization, sends no invitations and makes no Bedrock requests. Authentication and database permissions still apply to the real workspace.
+
 ## Run locally
 
-Use Node 22.12+, npm 10+ and Chrome. Run `npm ci`, then `npm run dev`. Without Amplify build variables, Open demo enters a simulated workspace. Try setup opens the local organization form. Exit demo returns to the landing page. Clearing site storage removes edits.
+Use Node 22.12+, npm 10+ and Chrome. Run `npm ci`, then `npm run dev`. Without Amplify build variables, Local workspace opens a browser-persistent sandbox. The temporary guest workspace is separate. Try setup opens the local organization form. Exit demo returns to the landing page. Clearing site storage removes local edits.
 
-For the browser suite run `npm run build` and `npm run preview -- --host 127.0.0.1 --strictPort`. In another terminal run `npm test`. It exercises landing page controls, onboarding, role editing, invitation state, thresholds, draft recovery, reviews and closeout.
+For the browser suite run `npm run build` and `npm run preview -- --host 127.0.0.1 --strictPort`. In another terminal run `npm test`. The suite also tests a hosted-style guest build with the Amplify SDK and blocks unexpected network calls. It exercises landing page controls, onboarding, role editing, invitation state, thresholds, draft recovery, reviews and closeout.
 
 ## Preview
 

@@ -1,3 +1,4 @@
+import {guestTest} from './test-guest.mjs'
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({channel:'chrome'})
@@ -41,6 +42,14 @@ await click('Draft with Sage')
 await checkDemo()
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 if(process.env.CAPTURE)await p.screenshot({path:'/private/tmp/land-mobile.png',fullPage:true})
+await p.getByRole('link',{name:'Explore demo'}).click()
+await p.getByText('Guest demo').waitFor()
+await click('New SOW')
+await fill('Statement of work title','Unsaved guest work')
+await click('Close')
+await click('Exit demo')
+await p.waitForSelector('.tour')
+assert.equal(await p.evaluate(()=>sessionStorage.getItem('sowing-guest-v1-recovery')),null)
 await p.locator('.closing').getByRole('button',{name:'Try setup'}).click()
 await fill('Organization name','Demo Studio')
 await click('Create organization')
@@ -130,4 +139,5 @@ await p.getByRole('button',{name:/Active value/}).click()
 assert.equal(await p.locator('tbody tr').count(),3)
 if(process.env.CAPTURE)await p.screenshot({path:'/private/tmp/sow-mobile.png'})
 console.log('SOW workflow, version history, template recovery and active filter passed')
+await guestTest(browser)
 }finally{await browser.close()}
