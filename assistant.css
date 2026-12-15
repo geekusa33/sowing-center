@@ -1,0 +1,17 @@
+.assistant{background:linear-gradient(110deg,#e4f4eb,#f7fae8);border:1px solid #c6e3d4;border-radius:14px;padding:5px 14px;margin:16px 0}
+.assistantToggle{width:100%;justify-content:start;font-weight:650}
+.assistantToggle small{font-size:11px;background:#ffffffa8}
+.assistantToggle svg:last-child{margin-left:auto}
+.assistantToggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.assistantBody{padding:9px 0}
+.assistantBody p,.assistantBody li,.undo{font-size:13px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.assistantBody [role=alert]{color:#942f1f}
+.assistant .choices,.undo{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.assistant .choices button{font-size:12px;padding:7px 10px;background:white;border-radius:20px}
+.assistant .choices button[aria-pressed=true]{color:white;background:#155b43}
+.suggestion{padding:12px;background:#fff;border-radius:10px;margin-bottom:9px}
+.suggestion label{margin:0;display:flex;align-items:center;gap:8px;cursor:pointer}
+.suggestion p{margin-bottom:0}
+.suggestion details{font-size:12px}
+.undo{justify-content:space-between}
+@media print{.assistant{display:none}}

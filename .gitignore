@@ -1,0 +1,10 @@
+.amplify/
+.secrets/
+amplify.local.json
+.env
+.env.*
+!.env.example
+dist/
+node_modules/
+
+/amplify.local.json

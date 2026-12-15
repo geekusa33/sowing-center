@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 270" preserveAspectRatio="none">
+<defs>
+<linearGradient id="g" x2=".2" y2="1"><stop stop-color="#8ab978"/><stop offset="1" stop-color="#357c57"/></linearGradient>
+<g id="t"><path fill="#195c45" d="M-2 0v-17Q-23-29 0-102Q22-28 2-17V0Z"/><path fill="#397f52" d="M0-102Q-23-29-2-17Z"/></g>
+</defs>
+<circle cx="187" cy="112" r="68" fill="#ffda87"/>
+<path fill="#bcd8ae" d="M0 95Q160 62 437 151T940 140T1440 51V270H0"/>
+<path fill="#8fb998" d="M0 150Q314 77 577 162T1098 140T1440 95V270H0"/>
+<path fill="#c9db86" d="M0 156Q365 90 772 196T1440 125V270H0"/>
+<path fill="url(#g)" d="M0 65Q249 101 539 198T1051 270H0"/>
+<path fill="#559567" d="M267 270Q483 219 861 187T1440 90V270"/>
+<path fill="#a9c965" d="M467 270Q825 198 1160 156Q801 218 641 270M747 270Q897 214 1238 141Q908 223 855 270M934 270Q1039 208 1304 125Q1079 210 1014 270"/>
+<use href="#t" transform="translate(110 160) scale(1.28)"/><use href="#t" transform="translate(134 163) scale(.93)"/><use href="#t" transform="translate(64 147) scale(.81)"/>
+<use href="#t" transform="translate(1288 174) scale(1.1)"/><use href="#t" transform="translate(1313 165) scale(1.44)"/><use href="#t" transform="translate(1345 165) scale(.85)"/>
+<path fill="#266e50" d="M0 115Q252 148 495 270H0M802 270Q1175 242 1440 95V270"/>
+<path fill="#124839" d="M0 189Q215 206 347 270H0M1120 270Q1332 212 1440 183V270"/>
+<path d="M301 41q10 0 15 8q5-11 15-12m10 24q8-1 11 5q5-7 13-8m834-22q7-2 12 6q5-8 12-9" stroke="#245742" stroke-width="2" fill="none"/>
+</svg>
