@@ -11,7 +11,9 @@
     "deploy:preview": "node preview.mjs",
     "test:db": "node test-db.mjs",
     "enable:ai": "node enable-ai.mjs",
-    "test:ai": "node --test test-assistant.mjs"
+    "test:ai": "node --test test-assistant.mjs",
+    "deploy:production": "node production.mjs",
+    "verify:production": "node verify-production.mjs"
   },
   "dependencies": {
     "@aws-amplifygen3/adapter-nodejs": "^1.0.0",

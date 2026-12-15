@@ -26,6 +26,11 @@ export async function guestTest(browser) {
    const type={js:'text/javascript',html:'text/html',css:'text/css',woff2:'font/woff2',svg:'image/svg+xml'}[file.fileName.split('.').pop()]
    return route.fulfill({contentType:type,body:Buffer.from(file.code??file.source)})
  })
+ await exerciseGuest(p,site,unexpected)
+ console.log('Hosted guest build passed without network calls to auth, database or AI')
+}
+
+export async function exerciseGuest(p,site,unexpected){
  const click=name=>p.getByRole('button',{name,exact:true}).click()
  const fill=(label,value)=>p.getByLabel(label,{exact:true}).fill(value)
  await p.goto(site+'/?demo=1')
@@ -68,5 +73,4 @@ export async function guestTest(browser) {
  assert.deepEqual(await p.evaluate(()=>[localStorage.getItem('sowing-center-v1'),sessionStorage.getItem('sowing-selected')]),['existing local data','existing selection'])
  assert.deepEqual(unexpected,[])
  await p.close()
- console.log('Hosted guest build passed without network calls to auth, database or AI')
 }

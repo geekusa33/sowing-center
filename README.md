@@ -1,55 +1,143 @@
-# Sowing Center
+<div align="center">
 
-React, Vite and AWS Amplify Gen 3. The signed-out landing page includes an interactive walkthrough with sample data. It never writes to the workspace. The local demo uses fictional records and browser storage. Use fictional data there.
+# 🌱 Sowing Center
 
-[AWS Amplify skill installation and build evidence](docs/amplify-skill.md)
+**Statements of work. Made simple.**
 
-## Explore the guest workspace
+[**Try the guest demo →**](https://sowing-center.amplify.app/?demo=1) · [Open the live site](https://sowing-center.amplify.app/) · [Run locally](#run-locally)
 
-Choose **Explore demo** on the landing page, or append `/?demo=1` to the site origin. No sign-in is required. The demo opens Meadow Studio with eight fictional SOWs, six vendors and sample reviewers.
+</div>
 
-1. Select **Try Sage** and **Preview example** to see a scripted website redesign proposal. Choose the sections to keep and apply them.
-2. Submit the sample SOW for review. Simulate each approver or request a revision. Accept the deliverables and confirm invoice settlement to close it out.
-3. Try adding a vendor or changing the approval thresholds in Settings. Use **Reset demo** to restore the sample data or **Exit demo** to leave.
+Turn a project brief into a statement of work (SOW) with **Sage**, your AI writing assistant. Add a vendor, see who needs to approve the work, and track revisions and deliverables in one workspace.
 
-Use fictional information only. Guest edits survive reloads in this tab using session storage. Reset and Exit remove only guest data. Guest mode skips Amplify client initialization, sends no invitations and makes no Bedrock requests. Authentication and database permissions still apply to the real workspace.
+[![Meadow Studio guest workspace showing drafts, pending approvals, active contract value and upcoming end dates](docs/guest-workspace.png)](https://sowing-center.amplify.app/?demo=1)
+
+## Try a website redesign
+
+[Open Meadow Studio](https://sowing-center.amplify.app/?demo=1) to explore a fictional team’s workspace. No account required.
+
+| Step | What to try |
+| --- | --- |
+| **1. Draft with Sage** | Select **Try Sage** → **Preview example**. Review the suggested scope and deliverables, then apply the sections you want. |
+| **2. Get approvals** | Select **Submit for review**. Step into each reviewer’s role to approve the work or request changes. |
+| **3. Close out the SOW** | After approval, select **Close out SOW**. Confirm the deliverables and invoice settlement, then add a closing note. |
+
+Want to try a different approval route? Change the thresholds under **Settings → Approvals** before submitting a new draft.
+
+> [!TIP]
+> Use fictional data. The guest demo simulates Sage, approvals and invitations. Edits survive a reload in this tab. **Reset demo** restores the sample workspace and **Exit demo** clears guest data. Neither affects a real organization.
+
+## How it works
+
+Sowing Center uses **React** and **Vite** on **AWS Amplify Gen 3**, with hosted authentication, PostgreSQL and a Node.js API. In an enabled organization, Sage uses **Amazon Bedrock** to suggest edits. You decide what to keep. Sage cannot submit or approve work, assign a vendor, or set the contract amount or dates.
+
+[How we used the AWS Amplify skill](docs/amplify-skill.md) · [Operating costs and free-tier checklist](docs/operating-costs.md) · [MIT license](LICENSE)
+
+<details>
+<summary><strong>Organizations, roles and approval rules</strong></summary>
+
+Verify your email, then accept an invitation or create an organization. The creator gets **Admin** and **Author** access. Members can switch between organizations.
+
+| Role | Access |
+| --- | --- |
+| Member | Read the organization’s SOWs, revisions and vendor contacts. |
+| Admin | Manage people, settings and approval rules. View the latest 100 administrative events. |
+| Author | Manage their own SOWs and the organization’s vendors. |
+| Department lead | Review every submission first. |
+| Procurement, Finance and Legal | Review when the SOW reaches the configured USD threshold. Procurement can also manage vendors. |
+
+Under **Settings**, use **Organization** to rename the team, **People** to manage invitations and **Approvals** to set thresholds. A zero threshold always includes the role. A blank threshold disables it.
+
+The database saves the approval route at submission. A reviewer can cover multiple steps but cannot approve their own work. Resubmission restarts review. Refresh to see other members’ updates. Deactivation blocks further database operations. Previously loaded data can remain visible in the browser.
+
+Invitations appear in the app for the verified address. **Email invite** opens a draft in the administrator’s mail client. The app sends no automatic email. **Renew** extends access for seven days.
+
+**Existing workspaces.** The migration moves memberships into *My organization*, retains vendors and SOWs, and makes vendor names unique within each organization. A sole legacy Author becomes Admin. With zero or multiple Authors, an operator must designate a verified admin. The old members table remains for reference. The terminal role command is retired.
+
+</details>
+
+<details>
+<summary><strong>Sage access, data handling and usage limits</strong></summary>
+
+Open **New SOW → Sage**. The guest demo uses three scripted examples. The local sandbox uses fixed website examples. Neither calls Bedrock. Guest mode also skips Amplify client initialization.
+
+In hosted workspaces, the browser sends a short-lived Amplify JWT, the prompt and visible document fields to `/api/assistant`. **Summarize changes** also includes the previous version. The server checks permissions and quota using the caller’s identity, then uses its Amplify integration role for Bedrock Converse. Model credentials stay on the server.
+
+Only the original migrated workspace has AI enabled by default. An operator can set `ai_enabled` for an approved organization in the Amplify database console. New organizations cannot enable paid usage through the app. Authors can generate suggestions. All members of enabled organizations can ask questions, review and compare.
+
+- Each user gets 30 reservations per UTC day across enabled organizations. Failed model calls count. This limit does not cap spending.
+- Requests allow 64 KiB per body and 24,000 characters for the document and prompt combined. Responses allow 2,200 tokens.
+- The usage table records user IDs, days and request slots. Bedrock invocation logging depends on your AWS configuration.
+
+Keep confidential material out until your organization approves the model and logging settings. Verify suggested terms and deadlines before accepting them.
+
+</details>
 
 ## Run locally
 
-Use Node 22.12+, npm 10+ and Chrome. Run `npm ci`, then `npm run dev`. Without Amplify build variables, Local workspace opens a browser-persistent sandbox. The temporary guest workspace is separate. Try setup opens the local organization form. Exit demo returns to the landing page. Clearing site storage removes local edits.
+Use Node.js 22.12+ and npm 10+. The local sandbox runs without AWS credentials.
 
-For the browser suite run `npm run build` and `npm run preview -- --host 127.0.0.1 --strictPort`. In another terminal run `npm test`. The suite also tests a hosted-style guest build with the Amplify SDK and blocks unexpected network calls. It exercises landing page controls, onboarding, role editing, invitation state, thresholds, draft recovery, reviews and closeout.
+```sh
+npm ci
+npm run dev
+```
 
-## Preview
+Open the URL Vite prints. Choose **Local workspace** to explore sample records or **Try setup** to create a local organization. Local edits persist in browser storage until you clear site data. The guest demo uses separate session storage.
 
-From this folder in a network-enabled terminal with Amplify Gen 3 credentials run
+### Test the app
+
+| Command | What it checks |
+| --- | --- |
+| `npm run test:ai` | Assistant endpoint with simulated model responses |
+| `npm run test:db` | Migrations, tenant isolation, permissions and quotas on disposable PostgreSQL using PGlite |
+| `npm test` | Browser workflows, including onboarding, draft recovery, approvals, closeout and guest isolation |
+
+The database test downloads PGlite and simulates Amplify identities without accessing AWS. For the browser suite, install Chrome and start the preview server first.
+
+```sh
+npm run build
+npm run preview -- --host 127.0.0.1 --strictPort
+```
+
+Run `npm test` in another terminal. For a local Amplify backend, start Docker and run `aws amplifygen3 local run`.
+
+## Deploy with AWS Amplify
+
+Use a network-enabled terminal signed in to the intended AWS account and Region. Confirm backup availability before applying migrations to an existing database. Cloud builds require both the Amplify backend URL and publishable key.
+
+### Preview
 
 ```sh
 npm run test:db && npm run deploy:preview
 ```
 
-The database check downloads PGlite into a temporary directory and runs the migrations on disposable Postgres data with simulated Amplify identity functions. It tests migration of an existing Author, enrollment, tenant isolation, self-approval denial, role checks and deactivation. It does not access AWS. For full local testing start Docker and run `aws amplifygen3 local run`.
+The script checks AWS identity and app access, builds locally, deploys to preview and lists migrations. Open the **Visit** URL printed by Amplify.
 
-The preview script checks AWS identity and app access, builds locally, deploys to sowing-center preview and lists migrations. The cloud build requires both backend variables. Use the Visit URL from Amplify. Preview applies the new migration to the existing database. Check backup availability before updating an environment containing important records. No production deploy is included.
+<details>
+<summary><strong>Connect Sage to an existing preview app</strong></summary>
 
-## Organization access
+Run `npm run enable:ai` to install and lock server dependencies, connect one active on-demand Amazon model, deploy the Node adapter and static site, and apply pending migrations in preview.
 
-The migration copies existing memberships into My organization. It retains existing SOWs and vendors, and makes vendor names unique per organization. The sole legacy Author also becomes Admin. If the existing team has multiple Authors or none, an operator must explicitly designate a verified admin. The migration intentionally does not choose among several users. The old members table remains for reference. The old terminal role command is retired.
+The script prefers Nova Lite, then Nova Micro. If neither is available, set `SOW_MODEL_ID` to an eligible Amazon model ID in your Region. Check model availability and pricing first. Use `npm run deploy:preview` for subsequent preview releases.
 
-New users verify their email and either accept a pending invitation or create an organization. A creator gets Admin and Author. Use Settings → Organization to rename it, Settings → People to invite and manage members, and Settings → Approvals to adjust thresholds. Invitations appear in-app for the verified address. Email invite opens a draft in the administrator's mail client. Renew extends access for seven days. No automatic email is sent. Users belonging to multiple teams can switch organizations.
+</details>
 
-Members can read all SOWs, vendor contacts and revisions in their organization. Admins manage membership, rules and settings, and see the latest 100 administrative events. Authors manage their own SOWs. Procurement and Authors manage vendors. Department lead always reviews first. Optional Procurement, Finance and Legal steps apply at or above the configured USD threshold. Zero always includes the role. Blank disables it. The database snapshots the route on submission. A reviewer holding multiple roles can act at multiple steps, but cannot approve their own SOW. Changes and resubmissions restart review. Members refresh to see external updates. Deactivation blocks subsequent database operations and does not erase data already loaded in a browser.
+### Production
 
-## Hosted verification
+Read the [release and cost checklist](docs/operating-costs.md) first. With Chrome installed, run `npm run deploy:production` from the project root. This uploads the working tree including local edits, applies production migrations and reuses the existing model-specific `sowing_ai` integration. Preview accounts stay separate. New organizations start with AI disabled.
 
-Use fictional data and separate browsers. Verify existing records and roles first. Create another organization with a second verified account. Check that it cannot read the first team's vendors or SOWs. Invite it to the first workspace, accept, switch organizations and check that records stay separate. Confirm that only the current reviewer can approve, that inactive members lose access after refresh and that settings changes do not reroute in-flight work. Verify both direct Data API and browser behavior before using real contracts.
+Repeat the public checks without redeploying or signing in.
 
-## Sage, the SOW assistant
+```sh
+npm run verify:production -- https://sowing-center.amplify.app/
+```
 
-Open New SOW → Sage. The public demo uses three scripted examples and makes no model calls. Local demo mode uses fixed website examples and makes no Bedrock request. Hosted mode sends the prompt and visible document fields to a Node endpoint under /api/assistant. Only Summarize changes also includes the previous version. The browser sends a short-lived Amplify JWT. The server uses that user's identity for the database authorization and quota check, then its Amplify integration role for Bedrock Converse. No model credentials go in the browser.
+### Hosted verification
 
-Run `npm run test:ai` to test the endpoint with injected model responses. Run `npm run test:db` for role and quota checks. On an authenticated, network-enabled machine with the existing Amplify preview app, run `npm run enable:ai`. This installs and locks the server dependencies, connects the preview to a single active on-demand Amazon model in the selected Region, deploys the Node adapter and static site, and applies pending migrations. The default preference is Nova Lite then Nova Micro. If neither is available set SOW_MODEL_ID to an eligible Amazon model ID before connecting. Check the selected model's availability and usage costs. Reuse `npm run deploy:preview` for later deployments. No production integration is created.
+Before using real contracts, test with fictional data in separate browsers. Check both browser behavior and direct Data API access.
 
-Only the original migrated workspace has AI access by default. Operators can enable another approved organization by updating its ai_enabled column via the Amplify database console. Self-created organizations cannot enable billing through the app. Authors can generate suggestions. All enabled members can ask questions, review and compare. There are 30 reserved requests per user across enabled organizations per UTC day, including failed model calls. The quota is not a monetary cap. Request bodies are capped at 64 KiB and the document and prompt together at 24,000 characters. Each response is limited to 2,200 tokens. The usage table stores user IDs, days and request slots, not prompts. Bedrock invocation logging is controlled separately by your AWS configuration. Keep confidential material out until your organization has approved the model and logging settings.
-
-Try a fictional brief in preview. Verify generation, selective application, undo, saving and reopening, comparison with an earlier version, and denial for inactive users. No AI response can submit or approve a document, assign a vendor or set the actual amount or dates. Verify suggested terms and deadlines with the responsible parties before accepting.
+- [ ] Verify existing records and roles. Create a second organization with another verified account and confirm it cannot read the first team’s vendors or SOWs.
+- [ ] Invite the second account to the first team. Accept, switch organizations and verify that records stay separate.
+- [ ] Confirm only the current reviewer can approve. Change approval settings and verify that in-flight reviews keep their original route.
+- [ ] In an AI-enabled workspace, test generation, selective application, undo, saving, reopening and version comparison.
+- [ ] Deactivate a member and confirm that workspace and Sage access are denied after refresh.
